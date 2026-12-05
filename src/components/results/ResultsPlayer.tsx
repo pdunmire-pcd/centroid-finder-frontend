@@ -1,10 +1,10 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Box, Paper, Stack, Typography } from '@mui/material'
 import { TrajectoryCanvas } from '../shared/TrajectoryCanvas'
 import type { TrackPoint } from '../../types'
 import { monoFontFamily } from '../../theme'
-import { formatSeconds } from './format'
-import { isTracked, pointIndexAt } from './trackData'
+import { formatSeconds, formatSpeed } from './format'
+import { hasSpeedData, isTracked, pointIndexAt } from './trackData'
 
 type ResultsPlayerProps = {
   videoUrl: string
@@ -25,6 +25,9 @@ export function ResultsPlayer({ videoUrl, filename, points, currentTime, videoRe
 
   const index = pointIndexAt(points, currentTime)
   const point = index >= 0 ? points[index] : null
+  // Old results only have seconds,x,y: then the SPEED readout is hidden.
+  // useMemo so we only check the rows when a new CSV arrives, not every frame.
+  const showSpeed = useMemo(() => hasSpeedData(points), [points])
 
   return (
     <Paper sx={{ overflow: 'hidden' }}>
@@ -78,6 +81,14 @@ export function ResultsPlayer({ videoUrl, filename, points, currentTime, videoRe
           </Typography>
           {point && isTracked(point) ? `${point.x}, ${point.y}` : point ? 'no match' : '–'}
         </span>
+        {showSpeed && (
+          <span>
+            <Typography component="span" variant="caption" color="text.secondary">
+              SPEED{' '}
+            </Typography>
+            <span data-cy="readout-speed">{formatSpeed(point)}</span>
+          </span>
+        )}
       </Stack>
     </Paper>
   )

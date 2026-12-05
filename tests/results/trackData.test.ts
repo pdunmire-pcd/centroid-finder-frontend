@@ -3,6 +3,7 @@ import {
   buildTableRows,
   pageForFrame,
   downsampleForChart,
+  hasSpeedData,
   isTracked,
   noMatchBands,
   pointIndexAt,
@@ -121,5 +122,19 @@ describe('pageForFrame', () => {
     const flagged = many.filter((r) => r.note !== null)
     expect(pageForFrame(flagged, 35, 2)).toBe(1) // 30 is the 4th flagged row -> page 1
     expect(pageForFrame(flagged, -1, 2)).toBe(0)
+  })
+})
+
+describe('hasSpeedData', () => {
+  it('is false for an old seconds,x,y CSV', () => {
+    expect(hasSpeedData([{ seconds: 0, x: 1, y: 1 }, { seconds: 0.04, x: 2, y: 1 }])).toBe(false)
+  })
+
+  it('is true when any row has a speed', () => {
+    expect(hasSpeedData([{ seconds: 0, x: 1, y: 1 }, { seconds: 0.04, x: 2, y: 1, speed: 25, direction: 0 }])).toBe(true)
+  })
+
+  it('is false for no rows', () => {
+    expect(hasSpeedData([])).toBe(false)
   })
 })

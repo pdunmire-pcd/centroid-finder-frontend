@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
+  directionArrow,
   filterJobs,
   formatJobDuration,
   formatRelativeTime,
   formatSeconds,
+  formatSpeed,
   shortJobId,
   toCssHex,
 } from '../../src/components/results/format'
@@ -68,5 +70,42 @@ describe('filterJobs', () => {
   it('does not change the original array', () => {
     filterJobs(jobs, 'all')
     expect(jobs[0].jobId).toBe('old')
+  })
+})
+
+describe('directionArrow', () => {
+  it('gives one arrow for each 45 degree step (0 = right, 90 = up)', () => {
+    expect(directionArrow(0)).toBe('→')
+    expect(directionArrow(45)).toBe('↗')
+    expect(directionArrow(90)).toBe('↑')
+    expect(directionArrow(135)).toBe('↖')
+    expect(directionArrow(180)).toBe('←')
+    expect(directionArrow(225)).toBe('↙')
+    expect(directionArrow(270)).toBe('↓')
+    expect(directionArrow(315)).toBe('↘')
+  })
+
+  it('rounds to the closest arrow', () => {
+    expect(directionArrow(22.4)).toBe('→')
+    expect(directionArrow(22.5)).toBe('↗')
+    expect(directionArrow(337.4)).toBe('↘')
+    expect(directionArrow(337.5)).toBe('→') // wraps around to 0
+    expect(directionArrow(359.9)).toBe('→')
+  })
+})
+
+describe('formatSpeed', () => {
+  it('shows speed, arrow and degrees', () => {
+    expect(formatSpeed({ seconds: 1, x: 5, y: 5, speed: 34.52, direction: 225 })).toBe('34.5 px/s ↙ 225°')
+    expect(formatSpeed({ seconds: 1, x: 5, y: 5, speed: 5, direction: 53.13 })).toBe('5.0 px/s ↗ 53°')
+  })
+
+  it('shows "not moving" when there is a speed but no direction', () => {
+    expect(formatSpeed({ seconds: 1, x: 5, y: 5, speed: 0 })).toBe('0.0 px/s (not moving)')
+  })
+
+  it('shows a dash when there is no speed or no point', () => {
+    expect(formatSpeed({ seconds: 1, x: 5, y: 5 })).toBe('–')
+    expect(formatSpeed(null)).toBe('–')
   })
 })

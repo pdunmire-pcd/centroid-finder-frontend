@@ -1,4 +1,4 @@
-import type { JobRecord } from '../../types'
+import type { JobRecord, TrackPoint } from '../../types'
 
 // Small formatting helpers shared by the Jobs and Job results pages.
 // Pure functions (no React), so they are unit tested in tests/results.
@@ -45,6 +45,28 @@ export function formatJobDuration(job: JobRecord): string | undefined {
   const total = Math.round((new Date(job.finishedAt).getTime() - new Date(job.startedAt).getTime()) / 1000)
   const m = Math.floor(total / 60)
   return m > 0 ? `${m} min ${total % 60} s` : `${total} s`
+}
+
+// Arrows for 0, 45, 90 ... 315 degrees (0 = right, 90 = up, like the JAR)
+const DIRECTION_ARROWS = ['→', '↗', '↑', '↖', '←', '↙', '↓', '↘']
+
+/** 225 -> "↙". Rounds to the closest of the 8 arrows (22.5 rounds up to ↗). */
+export function directionArrow(degrees: number): string {
+  // which 45-degree step is closest; % 8 turns step 8 (360) back into 0 (→)
+  const step = Math.round(degrees / 45) % 8
+  return DIRECTION_ARROWS[step]
+}
+
+/**
+ * Speed and direction of one frame, e.g. "34.5 px/s ↙ 225°".
+ * No speed (first frame, a gap, or an old 3-column CSV) -> "–".
+ * Speed but no direction means the object didn't move -> "0.0 px/s (not moving)".
+ */
+export function formatSpeed(point: TrackPoint | null): string {
+  if (!point || point.speed === undefined) return '–'
+  const speed = `${point.speed.toFixed(1)} px/s`
+  if (point.direction === undefined) return `${speed} (not moving)`
+  return `${speed} ${directionArrow(point.direction)} ${Math.round(point.direction)}°`
 }
 
 export type JobFilter = 'all' | JobRecord['status']

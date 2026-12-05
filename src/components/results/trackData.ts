@@ -9,6 +9,11 @@ export function isTracked(point: TrackPoint): boolean {
   return point.x >= 0 && point.y >= 0
 }
 
+/** True if any row has a speed, i.e. the CSV has the speed,direction columns. */
+export function hasSpeedData(points: TrackPoint[]): boolean {
+  return points.some((point) => point.speed !== undefined)
+}
+
 /**
  * Index of the frame showing at `time`: the last point whose seconds <= time.
  * Uses binary search (halving the range each step), because the real CSV has
