@@ -356,6 +356,10 @@ function toNumber(text: string): number | null {
  * Parses the JAR's CSV: "seconds,x,y" rows, one per frame (about 25 rows per
  * second), e.g. "0.000,1080,581". x = y = -1 means no match in that frame.
  *
+ * Rows may also have "speed,direction" columns (from SpeedDirectionApp), e.g.
+ * "0.500,20,20,20.0,0.0". They are added to the point only when they hold a
+ * real value; -1 means "none", so it is left out.
+ *
  * Forgiving on purpose: the real JAR writes no header, but a "seconds,x,y"
  * header (or any other line that is not three numbers) is skipped, as are
  * blank lines. Windows (CRLF) line endings, spaces around values, a UTF-8
@@ -374,7 +378,21 @@ export function parseTrackCsv(text: string): TrackPoint[] {
     const y = toNumber(parts[2])
     if (seconds === null || x === null || y === null) continue // e.g. the header
 
-    points.push({ seconds, x, y })
+    const point: TrackPoint = { seconds, x, y }
+    // optional speed and direction columns: only add them when they have a value
+    const speed = toOptionalValue(parts[3])
+    const direction = toOptionalValue(parts[4])
+    if (speed !== null) point.speed = speed
+    if (direction !== null) point.direction = direction
+    points.push(point)
   }
   return points
+}
+
+/** A speed or direction column: null if it's missing, not a number, or -1 ("none"). */
+function toOptionalValue(text: string | undefined): number | null {
+  if (text === undefined) return null
+  const value = toNumber(text)
+  // speed and direction are never negative, so -1 (or any negative) means "none"
+  return value !== null && value >= 0 ? value : null
 }

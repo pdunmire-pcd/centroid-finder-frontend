@@ -27,8 +27,21 @@ export type JobRecord = {
   error?: string
 }
 
-/** One CSV row. x = y = -1 means nothing matched in that frame. */
-export type TrackPoint = { seconds: number; x: number; y: number }
+/**
+ * One CSV row. x = y = -1 means nothing matched in that frame.
+ *
+ * speed (pixels per second) and direction (degrees: 0 = right, 90 = up,
+ * 180 = left, 270 = down) come from the optional 4th and 5th CSV columns.
+ * They are left out when there is no value: an old 3-column CSV, a -1
+ * (the JAR's "none"), or text that isn't a number.
+ */
+export type TrackPoint = {
+  seconds: number
+  x: number
+  y: number
+  speed?: number
+  direction?: number
+}
 
 export type RgbTriple = [number, number, number]
 

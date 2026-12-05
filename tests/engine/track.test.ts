@@ -44,6 +44,37 @@ describe('parseTrackCsv', () => {
     expect(points).toHaveLength(250)
     expect(points[249]).toEqual(pt(9.96, 249, 498))
   })
+
+  it('reads speed and direction from a 5-column row', () => {
+    expect(parseTrackCsv('0.500,20,20,20.0,0.0\n1.000,3,6,5.0,53.1')).toStrictEqual([
+      { seconds: 0.5, x: 20, y: 20, speed: 20, direction: 0 },
+      { seconds: 1, x: 3, y: 6, speed: 5, direction: 53.1 },
+    ])
+  })
+
+  it('leaves out speed and direction when they are -1', () => {
+    expect(parseTrackCsv('0.000,10,20,-1.0,-1.0\n0.040,-1,-1,-1,-1')).toStrictEqual([
+      pt(0, 10, 20),
+      pt(0.04, -1, -1),
+    ])
+  })
+
+  it('has no speed key for a 3-column CSV', () => {
+    const points = parseTrackCsv('0.000,1080,581')
+    expect(points[0]).not.toHaveProperty('speed')
+    expect(points[0]).not.toHaveProperty('direction')
+  })
+
+  it('keeps only the valid speed and direction values in a mixed file', () => {
+    const csv = '0,1,2\n0.04,3,4,-1.0,-1.0\n0.08,5,6,25.0,0.0\n0.12,7,8,0.0,-1.0\n0.16,9,10,abc,90'
+    expect(parseTrackCsv(csv)).toStrictEqual([
+      pt(0, 1, 2),
+      pt(0.04, 3, 4),
+      { seconds: 0.08, x: 5, y: 6, speed: 25, direction: 0 },
+      { seconds: 0.12, x: 7, y: 8, speed: 0 },
+      { seconds: 0.16, x: 9, y: 10, direction: 90 },
+    ])
+  })
 })
 
 describe('findSuspectFrames', () => {
