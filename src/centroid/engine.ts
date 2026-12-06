@@ -389,6 +389,51 @@ export function parseTrackCsv(text: string): TrackPoint[] {
   return points
 }
 
+/**
+ * True if the CSV is a two-color (multi-object) result: "seconds,id,x,y" rows,
+ * e.g. "0.000,1,217,424". It looks at the first data row and checks that it
+ * has exactly 4 numbers. (A normal result has 3 columns, or 5 with speed.)
+ */
+export function isMultiObjectCsv(text: string): boolean {
+  const clean = text.replace(/^\uFEFF/, '')
+  for (const line of clean.split(/\r\n|\r|\n/)) {
+    const parts = line.split(',')
+    if (parts.length < 3 || toNumber(parts[0]) === null) continue // blank line or header
+    return parts.length === 4 && parts.every((part) => toNumber(part) !== null)
+  }
+  return false
+}
+
+/**
+ * Parses a two-color result: "seconds,id,x,y" rows (from MultiObjectApp).
+ * Gives back one list of points per object, object 1 first. x = y = -1 means
+ * that object wasn't found in that frame, like in the one-object CSV.
+ * Skips headers and blank lines, like parseTrackCsv.
+ */
+export function parseMultiTrackCsv(text: string): TrackPoint[][] {
+  // object id -> that object's points, in the order the rows come
+  const byId = new Map<number, TrackPoint[]>()
+  const clean = text.replace(/^\uFEFF/, '')
+
+  for (const line of clean.split(/\r\n|\r|\n/)) {
+    const parts = line.split(',')
+    if (parts.length < 4) continue // blank line or not a data row
+
+    const seconds = toNumber(parts[0])
+    const id = toNumber(parts[1])
+    const x = toNumber(parts[2])
+    const y = toNumber(parts[3])
+    if (seconds === null || id === null || x === null || y === null) continue // e.g. the header
+
+    const points = byId.get(id) ?? []
+    points.push({ seconds, x, y })
+    byId.set(id, points)
+  }
+
+  // sort by id, so object 1 always comes first
+  return [...byId.keys()].sort((a, b) => a - b).map((id) => byId.get(id) ?? [])
+}
+
 /** A speed or direction column: null if it's missing, not a number, or -1 ("none"). */
 function toOptionalValue(text: string | undefined): number | null {
   if (text === undefined) return null

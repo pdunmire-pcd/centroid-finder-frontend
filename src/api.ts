@@ -3,7 +3,7 @@
 
 import { mockMediaFor } from './mock/videos'
 import type { JobRecord, TrackPoint, VideoInfo } from './types'
-import { parseTrackCsv } from './centroid/engine'
+import { isMultiObjectCsv, parseMultiTrackCsv, parseTrackCsv } from './centroid/engine'
 import {
   mockAddVideo,
   mockCheckStatus,
@@ -118,10 +118,12 @@ export function getThumbnailUrl(filename: string): string {
 }
 
 // POST /process/:filename?targetColor=<hex>&threshold=<int>
+// With a secondColor, also sends &secondColor=<hex>, so the server tracks two objects.
 export async function processVideo(
   filename: string,
   targetColor: string,
   threshold: number,
+  secondColor?: string | null,
 ): Promise<ProcessResponse> {
   const color = targetColor.replace('#', '')
   if (USE_MOCK) {
@@ -129,6 +131,7 @@ export async function processVideo(
     return mockStartProcessing(filename, color, threshold)
   }
   const params = new URLSearchParams({ targetColor: color, threshold: String(threshold) })
+  if (secondColor) params.set('secondColor', secondColor.replace('#', ''))
   return fetchJson<ProcessResponse>(`/process/${encodeURIComponent(filename)}?${params}`, {
     method: 'POST',
   })
@@ -218,6 +221,15 @@ export async function getTrack(resultUrl: string): Promise<TrackPoint[]> {
   const res = await fetch(resultUrl)
   if (!res.ok) throw new Error(`Could not load results (status ${res.status})`)
   return parseTrackCsv(await res.text())
+}
+
+// Downloads a result CSV and gives back one list of points per object.
+// A normal result has one object; a two-color result (seconds,id,x,y) has two.
+export async function getTracks(resultUrl: string): Promise<TrackPoint[][]> {
+  const res = await fetch(resultUrl)
+  if (!res.ok) throw new Error(`Could not load results (status ${res.status})`)
+  const text = await res.text()
+  return isMultiObjectCsv(text) ? parseMultiTrackCsv(text) : [parseTrackCsv(text)]
 }
 
 export function isMockMode(): boolean {

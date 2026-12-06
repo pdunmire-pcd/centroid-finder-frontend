@@ -6,6 +6,7 @@ import {
   getJobs,
   getProcessingStatus,
   getTrack,
+  getTracks,
   getVideoDetails,
   getVideos,
   getVideoUrl,
@@ -103,6 +104,42 @@ describe('api.ts with the real server', () => {
   it('getTrack throws when the CSV is missing', async () => {
     answer(404, 'Not found')
     await expect(getTrack('/results/nope.csv')).rejects.toThrow('status 404')
+  })
+
+  it('processVideo adds secondColor (without the #) for a two-color job', async () => {
+    answer(202, { jobId: 'job-2' })
+    await processVideo('balls.mp4', '#0f4f31', 30, '#651903')
+    expect(calledUrl()).toBe('/process/balls.mp4?targetColor=0f4f31&threshold=30&secondColor=651903')
+  })
+
+  it('processVideo leaves secondColor out when it is null', async () => {
+    answer(202, { jobId: 'job-3' })
+    await processVideo('balls.mp4', '#0f4f31', 30, null)
+    expect(calledUrl()).toBe('/process/balls.mp4?targetColor=0f4f31&threshold=30')
+  })
+
+  it('getTracks gives one object for a normal CSV', async () => {
+    answer(200, '0.000,10,20\n0.040,11,21\n')
+    await expect(getTracks('/results/job-1.csv')).resolves.toEqual([
+      [
+        { seconds: 0, x: 10, y: 20 },
+        { seconds: 0.04, x: 11, y: 21 },
+      ],
+    ])
+  })
+
+  it('getTracks gives one list per object for a two-color CSV', async () => {
+    answer(200, '0.000,1,10,20\n0.000,2,50,60\n0.040,1,11,21\n0.040,2,-1,-1\n')
+    await expect(getTracks('/results/job-2.csv')).resolves.toEqual([
+      [
+        { seconds: 0, x: 10, y: 20 },
+        { seconds: 0.04, x: 11, y: 21 },
+      ],
+      [
+        { seconds: 0, x: 50, y: 60 },
+        { seconds: 0.04, x: -1, y: -1 },
+      ],
+    ])
   })
 
   it('builds encoded video and frame URLs', () => {
