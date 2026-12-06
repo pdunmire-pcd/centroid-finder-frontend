@@ -66,4 +66,15 @@ export const initialMockJobs: JobRecord[] = [
     finishedAt: '2026-11-18T21:10:39.000Z',
     resultUrl: MOCK_RESULT_URL,
   },
+  {
+    // a two-color job: red balloon = object 1, blue balloon = object 2 (seconds,id,x,y CSV)
+    jobId: 'mock-job-120',
+    filename: 'bright_balloon_sample_video.mp4',
+    targetColor: 'a92b1d',
+    threshold: 50,
+    status: 'done',
+    startedAt: '2026-11-18T20:00:00.000Z',
+    finishedAt: '2026-11-18T20:00:09.000Z',
+    resultUrl: '/mock/two-objects-result.csv',
+  },
 ]

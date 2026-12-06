@@ -38,7 +38,7 @@ describe('api.ts in mock mode', () => {
   it('starts with a processing, done and error job, newest first', async () => {
     const jobs = await run(api.getJobs())
     // the newest job is the real salamander run
-    expect(jobs.map((job) => job.status)).toEqual(['done', 'processing', 'done', 'error', 'done'])
+    expect(jobs.map((job) => job.status)).toEqual(['done', 'processing', 'done', 'error', 'done', 'done'])
     const times = jobs.map((job) => job.startedAt)
     expect([...times].sort().reverse()).toEqual(times)
     expect(jobs[0]).toMatchObject({ filename: 'ensantina.mp4', resultUrl: '/mock/salamander-result.csv' })

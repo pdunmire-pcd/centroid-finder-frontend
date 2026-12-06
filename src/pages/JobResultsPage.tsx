@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link as RouterLink, useParams } from 'react-router-dom'
 import { Alert, Box, Button, CircularProgress, Paper, Stack, TextField, Typography } from '@mui/material'
-import { getJob, getTrack, getVideoUrl } from '../api'
+import { getJob, getTracks, getVideoUrl } from '../api'
 import type { JobRecord, TrackPoint } from '../types'
 import { findSuspectFrames, summarizeTrack } from '../centroid/engine'
 import { monoFontFamily } from '../theme'
@@ -45,7 +45,8 @@ export default function JobResultsPage() {
   const [pollKey, setPollKey] = useState(0)
 
   // The parsed CSV, remembered together with the URL it came from
-  const [track, setTrack] = useState<{ url: string; points: TrackPoint[] } | null>(null)
+  // points = object 1 (used by the summary, chart and table); objects = every object's points
+  const [track, setTrack] = useState<{ url: string; points: TrackPoint[]; objects: TrackPoint[][] } | null>(null)
   const [trackError, setTrackError] = useState<string | null>(null)
 
   const { videoRef, currentTime, seek } = useVideoTime()
@@ -86,10 +87,10 @@ export default function JobResultsPage() {
   useEffect(() => {
     if (!resultUrl) return
     let ignore = false
-    getTrack(resultUrl)
-      .then((points) => {
+    getTracks(resultUrl)
+      .then((objects) => {
         if (!ignore) {
-          setTrack({ url: resultUrl, points })
+          setTrack({ url: resultUrl, points: objects[0] ?? [], objects })
           setTrackError(null)
         }
       })
@@ -132,6 +133,7 @@ export default function JobResultsPage() {
 
   // Only use the track if it belongs to this job's CSV
   const points = track && track.url === resultUrl ? track.points : null
+  const objects = track && track.url === resultUrl ? track.objects : undefined
   const duration = formatJobDuration(job)
 
   return (
@@ -229,6 +231,7 @@ export default function JobResultsPage() {
             videoUrl={getVideoUrl(job.filename)}
             filename={job.filename}
             points={points}
+            objects={objects}
             currentTime={currentTime}
             videoRef={videoRef}
           />

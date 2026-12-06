@@ -3,6 +3,8 @@ import {
   Button,
   Card,
   CardContent,
+  Checkbox,
+  FormControlLabel,
   Slider,
   Stack,
   TextField,
@@ -12,6 +14,9 @@ import { useEffect } from 'react'
 
 // Largest possible color distance (black to white is about 441.7).
 const MAX_THRESHOLD = 442
+
+// The second color picker starts at blue, until the user picks one.
+const DEFAULT_SECOND_COLOR = '#0000ff'
 
 // Labels under the two ends of the slider.
 const THRESHOLD_MARKS = [
@@ -25,6 +30,10 @@ export type ProcessingControlsProps = {
   targetColor: string
   onThresholdChange: (threshold: number) => void
   onTargetColorChange: (color: string) => void
+  /** two-color jobs: the second object's color, or null to track one object */
+  secondColor?: string | null
+  /** leave out to hide the "second object" option */
+  onSecondColorChange?: (color: string | null) => void
   onProcess: () => void
   isProcessing: boolean
 }
@@ -35,6 +44,8 @@ export function ProcessingControls({
   targetColor,
   onThresholdChange,
   onTargetColorChange,
+  secondColor = null,
+  onSecondColorChange,
   onProcess,
   isProcessing,
 }: ProcessingControlsProps) {
@@ -106,6 +117,31 @@ export function ProcessingControls({
             onChange={(event) => onTargetColorChange(event.target.value)}
             slotProps={{ htmlInput: { 'aria-label': 'Target color' } }}
           />
+
+          {/* Optional: track a second object that has a different color (each color is one object) */}
+          {onSecondColorChange && (
+            <Box>
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={secondColor !== null}
+                    onChange={(event) => onSecondColorChange(event.target.checked ? DEFAULT_SECOND_COLOR : null)}
+                  />
+                }
+                label="Track a second object of another color"
+              />
+              {secondColor !== null && (
+                <TextField
+                  label="Second color"
+                  type="color"
+                  value={secondColor}
+                  onChange={(event) => onSecondColorChange(event.target.value)}
+                  slotProps={{ htmlInput: { 'aria-label': 'Second color' } }}
+                  sx={{ mt: 1, width: '100%' }}
+                />
+              )}
+            </Box>
+          )}
 
           <Button
             variant="contained"

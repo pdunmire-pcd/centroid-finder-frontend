@@ -131,6 +131,8 @@ function AnalyzeSession({ source }: { source: VideoSource }) {
   const fromUrl = settingsFromUrl(searchParams)
   const [threshold, setThresholdState] = useState(fromUrl.threshold ?? DEFAULT_THRESHOLD)
   const [targetColor, setTargetColorState] = useState(fromUrl.color ?? DEFAULT_COLOR)
+  // null = track one object; a color = also track a second object of that color
+  const [secondColor, setSecondColor] = useState<string | null>(null)
   // The latest analysed frame, for the color tools and frame check panels.
   const [snapshot, setSnapshot] = useState<FrameSnapshot | null>(null)
 
@@ -197,7 +199,7 @@ function AnalyzeSession({ source }: { source: VideoSource }) {
       }
 
       setStatusMessage('Processing video…')
-      const result = await processVideo(serverFilename, targetColor, threshold)
+      const result = await processVideo(serverFilename, targetColor, threshold, secondColor)
       setJobId(result.jobId)
     } catch (caughtError) {
       setIsProcessing(false)
@@ -240,6 +242,8 @@ function AnalyzeSession({ source }: { source: VideoSource }) {
       targetColor={targetColor}
       onThresholdChange={setThreshold}
       onTargetColorChange={setTargetColor}
+      secondColor={secondColor}
+      onSecondColorChange={setSecondColor}
       onProcess={startProcessing}
       isProcessing={isProcessing}
     />
