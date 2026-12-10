@@ -118,10 +118,16 @@ npm run test:component
 
 ## Screenshots
 
-### Video chooser
+### `balls.mp4` processing
 
-![Video chooser](docs/screenshots/video-chooser.png)
+![balls.mp4 processing](docs/progress/design-screenshots/balls/processing.jpg)
 
-### Video preview and live processing
+### `balls.mp4` tracked video playback
 
-![Video preview](docs/screenshots/video-preview.png)
+![Tracked balls.mp4 playback](docs/progress/design-screenshots/balls/balls-tracked-preview.gif)
+
+[Download the full-quality tracked MP4](docs/progress/design-screenshots/balls/balls-tracked.mp4)
+
+### `balls.mp4` results
+
+![balls.mp4 processed results](docs/progress/design-screenshots/balls/results.jpg)

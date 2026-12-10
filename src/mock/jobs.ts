@@ -30,9 +30,9 @@ export const initialMockJobs: JobRecord[] = [
   },
   {
     jobId: 'mock-job-124',
-    filename: 'salamander1.mp4',
-    targetColor: '660005',
-    threshold: 40,
+    filename: 'balls.mp4',
+    targetColor: '0f4f31',
+    threshold: 30,
     status: 'processing',
     startedAt: '2026-11-19T18:40:00.000Z',
   },
